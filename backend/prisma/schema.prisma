@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  profiles     Profile[]
+}
+
+model Profile {
+  id        String       @id @default(cuid())
+  name      String
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  history   WatchEntry[]
+  list      ListItem[]
+  createdAt DateTime     @default(now())
+
+  @@index([userId])
+}
+
+// Title metadata is snapshotted so recommendations and rows
+// don't need a TMDB call per item.
+model WatchEntry {
+  id         String   @id @default(cuid())
+  profileId  String
+  profile    Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  tmdbId     Int
+  title      String
+  posterPath String?
+  genreIds   Int[]
+  progress   Int      @default(0) // percent, 0-100
+  updatedAt  DateTime @updatedAt
+
+  @@unique([profileId, tmdbId])
+  @@index([profileId, updatedAt])
+}
+
+model ListItem {
+  id         String   @id @default(cuid())
+  profileId  String
+  profile    Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  tmdbId     Int
+  title      String
+  posterPath String?
+  genreIds   Int[]
+  addedAt    DateTime @default(now())
+
+  @@unique([profileId, tmdbId])
+  @@index([profileId, addedAt])
+}
