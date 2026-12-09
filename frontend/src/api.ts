@@ -1,4 +1,5 @@
 import type { Profile, Snapshot, Title } from "./types";
+const API_URL = import.meta.env.VITE_API_URL ?? "";
 
 let token: string | null = localStorage.getItem("token");
 
@@ -16,7 +17,7 @@ export class ApiError extends Error {
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const res = await fetch(`/api${path}`, {
+  const res = await fetch(`${API_URL}/api${path}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
